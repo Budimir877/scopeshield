@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScopeShield — True Rate Engine &amp; Proposal Studio</title>
+  <meta name="description" content="Calculate your true minimum freelance rate, eliminate undercharging, and export client-ready 3-tier PDF proposals with built-in scope protection." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+</head>
+<body class="bg-zinc-50 text-zinc-950 min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-zinc-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../index.html" class="flex items-center gap-2.5 group shrink-0">
+          <div class="w-8 h-8 rounded-lg bg-zinc-950 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </div>
+          <div class="leading-tight">
+            <span class="font-semibold tracking-tight text-zinc-950 text-sm sm:text-base block">ScopeShield</span>
+            <span class="text-[11px] text-zinc-500 hidden sm:block">Rate Engine &amp; Proposal Studio</span>
+          </div>
+        </a>
+        <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-zinc-100 text-zinc-700 border border-zinc-200">v1.0 Pro</span>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav class="hidden lg:flex items-center gap-1 bg-zinc-100 p-1 rounded-lg border border-zinc-200/80" aria-label="Workspace tabs">
+        <button data-tab="rate" class="tab-btn px-3.5 py-1.5 rounded-md text-xs font-medium transition flex items-center gap-1.5 bg-white text-zinc-950 shadow-sm">
+          <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+          True Rate Engine
+        </button>
+        <button data-tab="proposal" class="tab-btn px-3.5 py-1.5 rounded-md text-xs font-medium transition flex items-center gap-1.5 text-zinc-600 hover:text-zinc-950">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+          Scope &amp; 3-Tier Builder
+        </button>
+        <button data-tab="scripts" class="tab-btn px-3.5 py-1.5 rounded-md text-xs font-medium transition flex items-center gap-1.5 text-zinc-600 hover:text-zinc-950">
+          <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+          Scripts &amp; Playbook
+        </button>
+        <button data-tab="vault" class="tab-btn px-3.5 py-1.5 rounded-md text-xs font-medium transition flex items-center gap-1.5 text-zinc-600 hover:text-zinc-950">
+          <i data-lucide="folder-archive" class="w-3.5 h-3.5"></i>
+          Saved Quotes
+        </button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <select id="currencySelect" aria-label="Select currency" class="ui-select !w-auto !py-1.5 !px-2.5 text-xs font-medium bg-white">
+          <option value="USD">USD ($)</option>
+          <option value="GBP">GBP (£)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="CAD">CAD (C$)</option>
+          <option value="AUD">AUD (A$)</option>
+        </select>
+        <button id="quickExportBtn" class="btn-primary !py-1.5 !px-3 !text-xs">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Export PDF</span>
+          <span class="sm:hidden">PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile / Tablet Tab Bar -->
+    <div class="lg:hidden border-t border-zinc-200 bg-white px-3 py-2 overflow-x-auto no-scrollbar">
+      <div class="flex items-center gap-1.5 min-w-max">
+        <button data-tab="rate" class="tab-btn-mobile px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 bg-zinc-950 text-white">
+          <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+          Rate Engine
+        </button>
+        <button data-tab="proposal" class="tab-btn-mobile px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 bg-zinc-100 text-zinc-700">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+          Scope Builder
+        </button>
+        <button data-tab="scripts" class="tab-btn-mobile px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 bg-zinc-100 text-zinc-700">
+          <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+          Scripts &amp; Guide
+        </button>
+        <button data-tab="vault" class="tab-btn-mobile px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 bg-zinc-100 text-zinc-700">
+          <i data-lucide="folder-archive" class="w-3.5 h-3.5"></i>
+          Saved Vault
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: TRUE RATE ENGINE                                   -->
+    <!-- ========================================================= -->
+    <section id="panel-rate" class="tab-panel space-y-6">
+      <!-- Top Preset Bar -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-950">True Minimum Rate Engine</h1>
+          <p class="text-sm text-zinc-600 mt-0.5">Factor in taxes, overhead, vacation, and non-billable admin time to uncover what you actually need to charge.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-medium text-zinc-500 mr-1">Presets:</span>
+          <button data-preset="designer" class="preset-btn px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 transition">Web Designer</button>
+          <button data-preset="developer" class="preset-btn px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 transition">Developer</button>
+          <button data-preset="copywriter" class="preset-btn px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 transition">Copywriter</button>
+          <button data-preset="video" class="preset-btn px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 transition">Video Editor</button>
+          <button data-preset="consultant" class="preset-btn px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 transition">Consultant</button>
+        </div>
+      </div>
+
+      <!-- Reality Check Alert Banner -->
+      <div id="realityBanner" class="rounded-xl border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors bg-rose-50/80 border-rose-200">
+        <div class="flex items-start gap-3">
+          <div id="realityIconWrap" class="w-9 h-9 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p id="realityTitle" class="text-sm font-semibold text-rose-950">Undercharging Alert: Your effective take-home is far below your billed rate</p>
+            <p id="realityDesc" class="text-xs sm:text-sm text-rose-900/80 mt-0.5">Loading calculation...</p>
+          </div>
+        </div>
+        <button id="pushToProposalBtn" class="btn-primary shrink-0 !text-xs">
+          <span>Use Rate in Scope Builder</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <!-- Two-Column Rate Calculator Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left: Inputs (5 cols) -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="ui-card p-5 space-y-5">
+            <div class="flex items-center justify-between border-b border-zinc-100 pb-3">
+              <h2 class="text-sm font-semibold text-zinc-950 flex items-center gap-2">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4 text-zinc-500"></i>
+                Financial &amp; Schedule Inputs
+              </h2>
+              <button id="resetRateBtn" class="text-xs text-zinc-500 hover:text-zinc-900 underline underline-offset-2">Reset</button>
+            </div>
+
+            <!-- Target Net Income -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <label for="targetNetInput" class="font-medium text-zinc-700">Target Annual Take-Home (Net)</label>
+                <span id="targetNetDisplay" class="font-mono-num font-semibold text-zinc-950">$95,000</span>
+              </div>
+              <input id="targetNetSlider" type="range" min="25000" max="350000" step="2500" value="95000" class="ui-slider" />
+              <div class="flex items-center gap-2">
+                <input id="targetNetInput" type="number" min="10000" max="1000000" step="1000" value="95000" class="ui-input font-mono-num !py-1.5 text-xs" />
+              </div>
+            </div>
+
+            <!-- Current Rate Comparison -->
+            <div class="space-y-2 pt-1 border-t border-zinc-100">
+              <div class="flex items-center justify-between text-xs">
+                <label for="currentRateInput" class="font-medium text-zinc-700">What You Currently Charge / Hr</label>
+                <span id="currentRateDisplay" class="font-mono-num font-semibold text-zinc-950">$55/hr</span>
+              </div>
+              <input id="currentRateSlider" type="range" min="15" max="350" step="5" value="55" class="ui-slider" />
+              <input id="currentRateInput" type="number" min="5" max="2000" step="1" value="55" class="ui-input font-mono-num !py-1.5 text-xs" />
+            </div>
+
+            <!-- Tax Rate & Monthly Overhead -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1 border-t border-zinc-100">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <label for="taxRateInput" class="font-medium text-zinc-700">Effective Tax Rate (%)</label>
+                  <span id="taxRateDisplay" class="font-mono-num text-zinc-600">28%</span>
+                </div>
+                <input id="taxRateInput" type="number" min="0" max="60" step="1" value="28" class="ui-input font-mono-num !py-1.5 text-xs" />
+                <p class="text-[11px] text-zinc-500">Income + self-employment tax</p>
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <label for="overheadInput" class="font-medium text-zinc-700">Monthly Overhead</label>
+                  <span id="overheadAnnualDisplay" class="font-mono-num text-zinc-600">$7,800/yr</span>
+                </div>
+                <input id="overheadInput" type="number" min="0" max="25000" step="50" value="650" class="ui-input font-mono-num !py-1.5 text-xs" />
+                <p class="text-[11px] text-zinc-500">Software, gear, insurance, CPA</p>
+              </div>
+            </div>
+
+            <!-- Schedule & Utilization -->
+            <div class="grid grid-cols-2 gap-4 pt-1 border-t border-zinc-100">
+              <div class="space-y-1.5">
+                <label for="weeksOffInput" class="block text-xs font-medium text-zinc-700">Weeks Off / Year</label>
+                <input id="weeksOffInput" type="number" min="0" max="26" step="1" value="6" class="ui-input font-mono-num !py-1.5 text-xs" />
+                <p class="text-[11px] text-zinc-500">Vacation, sick &amp; holidays</p>
+              </div>
+              <div class="space-y-1.5">
+                <label for="hoursPerWeekInput" class="block text-xs font-medium text-zinc-700">Work Hours / Week</label>
+                <input id="hoursPerWeekInput" type="number" min="10" max="70" step="1" value="40" class="ui-input font-mono-num !py-1.5 text-xs" />
+                <p class="text-[11px] text-zinc-500">Total hours worked</p>
+              </div>
+            </div>
+
+            <!-- Billable Utilization Slider -->
+            <div class="space-y-2 pt-1 border-t border-zinc-100">
+              <div class="flex items-center justify-between text-xs">
+                <label for="utilizationSlider" class="font-medium text-zinc-700">Billable Utilization %</label>
+                <span id="utilizationDisplay" class="font-mono-num font-semibold text-zinc-950">60% (1,104 billable hrs/yr)</span>
+              </div>
+              <input id="utilizationSlider" type="range" min="30" max="90" step="5" value="60" class="ui-slider" />
+              <p class="text-[11px] text-zinc-500">Industry average is 55–65%. The rest goes to sales, calls, invoicing &amp; admin.</p>
+            </div>
+
+            <!-- Risk / Scope Buffer -->
+            <div class="space-y-2 pt-1 border-t border-zinc-100">
+              <div class="flex items-center justify-between text-xs">
+                <label for="bufferSlider" class="font-medium text-zinc-700">Scope &amp; Bench Buffer %</label>
+                <span id="bufferDisplay" class="font-mono-num font-semibold text-zinc-950">15%</span>
+              </div>
+              <input id="bufferSlider" type="range" min="0" max="35" step="1" value="15" class="ui-slider" />
+              <p class="text-[11px] text-zinc-500">Protects against dry spells, client delays &amp; unbilled revisions.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Outputs & Charts (7 cols) -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Primary KPI Row -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="ui-card p-4 bg-zinc-950 text-white border-zinc-950">
+              <span class="text-[11px] uppercase tracking-wider text-zinc-400 font-medium">True Min Rate</span>
+              <div id="kpiMinHourly" class="text-2xl sm:text-3xl font-bold font-mono-num mt-1">$153</div>
+              <span class="text-[11px] text-zinc-400">per billable hour</span>
+            </div>
+            <div class="ui-card p-4">
+              <span class="text-[11px] uppercase tracking-wider text-zinc-500 font-medium">True Day Rate</span>
+              <div id="kpiDayRate" class="text-xl sm:text-2xl font-bold font-mono-num mt-1 text-zinc-950">$1,224</div>
+              <span class="text-[11px] text-zinc-500">8 billable hours</span>
+            </div>
+            <div class="ui-card p-4">
+              <span class="text-[11px] uppercase tracking-wider text-zinc-500 font-medium">Weekly Sprint</span>
+              <div id="kpiWeekRate" class="text-xl sm:text-2xl font-bold font-mono-num mt-1 text-zinc-950">$4,896</div>
+              <span class="text-[11px] text-zinc-500">4-day focused sprint</span>
+            </div>
+            <div class="ui-card p-4">
+              <span class="text-[11px] uppercase tracking-wider text-zinc-500 font-medium">Gross Target</span>
+              <div id="kpiGrossTarget" class="text-xl sm:text-2xl font-bold font-mono-num mt-1 text-zinc-950">$169k</div>
+              <span id="kpiTaxReserve" class="text-[11px] text-zinc-500">Set aside $39k tax</span>
+            </div>
+          </div>
+
+          <!-- Charts Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="ui-card p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-600">Where Every Billed Dollar Goes</h3>
+              </div>
+              <div class="h-56 relative">
+                <canvas id="breakdownChart"></canvas>
+              </div>
+            </div>
+            <div class="ui-card p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-600">Rate Reality Comparison</h3>
+              </div>
+              <div class="h-56 relative">
+                <canvas id="comparisonChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Value-Pricing Anchor Table + PDF Export -->
+          <div class="ui-card p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-100">
+              <div>
+                <h3 class="text-sm font-semibold text-zinc-950">Recommended Pricing Guardrails &amp; Tax Reserve</h3>
+                <p class="text-xs text-zinc-500 mt-0.5">Use these benchmarks whenever quoting hourly, day-rate, or fixed-fee retainers.</p>
+              </div>
+              <button id="exportRatePdfBtn" class="btn-secondary !py-1.5 !px-3 !text-xs shrink-0">
+                <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                Export Rate Audit PDF
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 text-xs">
+              <div class="p-3 rounded-lg bg-zinc-50 border border-zinc-200/70">
+                <span class="text-zinc-500 block">Walk-Away Floor (1.0x)</span>
+                <span id="guardFloor" class="text-base font-bold font-mono-num text-zinc-950 mt-0.5 block">$153/hr</span>
+                <span class="text-[11px] text-zinc-500">Never quote below this rate</span>
+              </div>
+              <div class="p-3 rounded-lg bg-emerald-50/70 border border-emerald-200">
+                <span class="text-emerald-800 block font-medium">Target Value Rate (1.35x)</span>
+                <span id="guardTarget" class="text-base font-bold font-mono-num text-emerald-950 mt-0.5 block">$207/hr</span>
+                <span class="text-[11px] text-emerald-700">Healthy growth &amp; margin tier</span>
+              </div>
+              <div class="p-3 rounded-lg bg-zinc-50 border border-zinc-200/70">
+                <span class="text-zinc-500 block">Quarterly Tax Reserve</span>
+                <span id="guardQuarterlyTax" class="text-base font-bold font-mono-num text-zinc-950 mt-0.5 block">$9,750 / qtr</span>
+                <span class="text-[11px] text-zinc-500">Auto-transfer from every invoice</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: SCOPE & 3-TIER PROPOSAL BUILDER                    -->
+    <!-- ========================================================= -->
+    <section id="panel-proposal" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-950">Scope &amp; 3-Tier Proposal Builder</h1>
+          <p class="text-sm text-zinc-600 mt-0.5">Package outcomes into Good / Better / Best tiers with Paid Discovery and anti-scope-creep guardrails — no free blueprint theft.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="saveQuoteSnapshotBtn" class="btn-secondary !text-xs !py-2">
+            <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
+            Save Quote
+          </button>
+          <button id="exportProposalPdfBtn" class="btn-primary !text-xs !py-2">
+            <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+            Export Client Proposal PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- Left Editor (7 cols) -->
+        <div class="xl:col-span-7 space-y-5">
+          <!-- Card 1: Studio & Client Info -->
+          <div class="ui-card p-5 space-y-4">
+            <h2 class="text-sm font-semibold text-zinc-950 flex items-center gap-2 border-b border-zinc-100 pb-3">
+              <i data-lucide="building-2" class="w-4 h-4 text-zinc-500"></i>
+              1. Studio &amp; Client Details
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-zinc-700 mb-1" for="studioName">Your Name / Studio</label>
+                <input id="studioName" type="text" value="Northstar Digital Studio" class="ui-input text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-zinc-700 mb-1" for="studioContact">Email / Website</label>
+                <input id="studioContact" type="text" value="alex@northstardigital.co" class="ui-input text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-zinc-700 mb-1" for="clientName">Client Name / Company</label>
+                <input id="clientName" type="text" value="Meridian Commerce Co." class="ui-input text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-zinc-700 mb-1" for="projectTitle">Project Title</label>
+                <input id="projectTitle" type="text" value="Conversion-Focused Website Redesign" class="ui-input text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-zinc-700 mb-1" for="quoteRef">Quote Reference #</label>
+                <input id="quoteRef" type="text" value="SS-2026-014" class="ui-input font-mono-num text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-zinc-700 mb-1" for="validUntil">Valid Until</label>
+                <input id="validUntil" type="date" class="ui-input font-mono-num text-xs" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-zinc-700 mb-1" for="projectSummary">Executive Outcome Summary (Focus on ROI, not free technical steps)</label>
+              <textarea id="projectSummary" rows="2" class="ui-textarea text-xs">Redesign and rebuild Meridian Commerce's primary marketing and product pages to lift demo-booking conversions, tighten mobile performance, and give your internal team a clean modular design system.</textarea>
+            </div>
+          </div>
+
+          <!-- Card 2: Base Rate, Urgency & Paid Discovery -->
+          <div class="ui-card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-3">
+              <h2 class="text-sm font-semibold text-zinc-950 flex items-center gap-2">
+                <i data-lucide="gauge" class="w-4 h-4 text-zinc-500"></i>
+                2. Rate Anchor &amp; Paid Discovery Shield
+              </h2>
+              <button id="syncFromRateBtn" class="text-xs font-medium text-zinc-700 hover:text-zinc-950 bg-zinc-100 hover:bg-zinc-200 px-2.5 py-1 rounded-md transition">
+                Sync Min Rate from Engine
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-zinc-700 mb-1" for="proposalBaseRate">Anchor Hourly Rate</label>
+                <input id="proposalBaseRate" type="number" min="10" max="2000" step="1" value="153" class="ui-input font-mono-num text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-zinc-700 mb-1" for="urgencyMultiplier">Urgency / Complexity</label>
+                <select id="urgencyMultiplier" class="ui-select text-xs">
+                  <option value="1">Standard Timeline (1.0x)</option>
+                  <option value="1.25">Fast-Track Priority (1.25x)</option>
+                  <option value="1.5">Rush / Weekend Turnaround (1.5x)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-zinc-700 mb-1" for="timelineWeeks">Est. Timeline (Weeks)</label>
+                <input id="timelineWeeks" type="number" min="1" max="52" step="1" value="4" class="ui-input font-mono-num text-xs" />
+              </div>
+            </div>
+
+            <!-- Paid Discovery Option -->
+            <div class="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200 space-y-3">
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input id="includeDiscovery" type="checkbox" checked class="ui-checkbox mt-0.5" />
+                <div>
+                  <span class="text-xs font-semibold text-zinc-950 block">Include Optional "Paid Discovery &amp; Roadmap" Phase 0</span>
+                  <span class="text-[11px] text-zinc-600">Protects your strategy from being shopped to cheaper freelancers. Client pays upfront for architecture/wireframe clarity.</span>
+                </div>
+              </label>
+              <div id="discoveryFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pl-6">
+                <div>
+                  <label class="block text-[11px] font-medium text-zinc-700 mb-1" for="discoveryFee">Discovery Phase Fee</label>
+                  <input id="discoveryFee" type="number" min="0" max="50000" step="50" value="1250" class="ui-input font-mono-num !py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-zinc-700 mb-1" for="discoveryCredit">Credit Policy</label>
+                  <select id="discoveryCredit" class="ui-select !py-1.5 text-xs">
+                    <option value="credit100">100% credited if full build signed in 14 days</option>
+                    <option value="credit50">50% credited toward full build</option>
+                    <option value="standalone">Standalone non-credited deliverable</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Deliverables Matrix -->
+          <div class="ui-card p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-zinc-100 pb-3">
+              <div>
+                <h2 class="text-sm font-semibold text-zinc-950 flex items-center gap-2">
+                  <i data-lucide="list-checks" class="w-4 h-4 text-zinc-500"></i>
+                  3. Deliverables &amp; Hours Estimate
+                </h2>
+                <p class="text-[11px] text-zinc-500 mt-0.5">Total hours drive your Essential floor; higher tiers bundle strategy, polish &amp; support.</p>
+              </div>
+              <button id="addDeliverableBtn" class="btn-secondary !py-1.5 !px-2.5 !text-xs">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                Add Item
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-zinc-200 text-zinc-500 font-medium">
+                    <th class="py-2 pr-2">Deliverable / Outcome</th>
+                    <th class="py-2 px-2 w-20">Hours</th>
+                    <th class="py-2 px-2 text-center w-16" title="Essential Tier">Ess.</th>
+                    <th class="py-2 px-2 text-center w-16" title="Recommended Tier">Rec.</th>
+                    <th class="py-2 px-2 text-center w-16" title="Priority Partner Tier">Pro</th>
+                    <th class="py-2 pl-2 w-8"></th>
+                  </tr>
+                </thead>
+                <tbody id="deliverablesBody" class="divide-y divide-zinc-100">
+                  <!-- Populated dynamically by app.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Card 4: ScopeShield Guardrails -->
+          <div class="ui-card p-5 space-y-4">
+            <h2 class="text-sm font-semibold text-zinc-950 flex items-center gap-2 border-b border-zinc-100 pb-3">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-zinc-500"></i>
+              4. Scope-Creep &amp; Payment Guardrails (Printed on PDF)
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-zinc-700 mb-1" for="paymentTerms">Payment Schedule</label>
+                <select id="paymentTerms" class="ui-select text-xs">
+                  <option value="50% deposit to reserve start date, 50% prior to final handoff/launch.">50% Deposit / 50% Final Delivery</option>
+                  <option value="40% deposit upon kickoff, 30% upon design/milestone approval, 30% prior to launch.">40% / 30% / 30% Milestones</option>
+                  <option value="100% upfront payment prior to kickoff (reserved for sprints &amp; discovery).">100% Upfront (Sprints / Discovery)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-zinc-700 mb-1" for="revisionRounds">Included Revision Rounds</label>
+                <input id="revisionRounds" type="number" min="0" max="10" step="1" value="2" class="ui-input font-mono-num text-xs" />
+              </div>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input id="clauseRevisions" type="checkbox" checked class="ui-checkbox mt-0.5" />
+                <span class="text-zinc-700"><strong>Revision Cap:</strong> Additional rounds beyond included limit are billed at the hourly anchor rate.</span>
+              </label>
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input id="clauseChangeOrder" type="checkbox" checked class="ui-checkbox mt-0.5" />
+                <span class="text-zinc-700"><strong>Out-of-Scope Change Order:</strong> Features or pages outside listed deliverables require a written mini-estimate before work begins.</span>
+              </label>
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input id="clausePause" type="checkbox" checked class="ui-checkbox mt-0.5" />
+                <span class="text-zinc-700"><strong>Client Feedback Pause:</strong> Delays exceeding 14 business days pause the timeline and may incur a 15% re-scheduling fee.</span>
+              </label>
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input id="clauseIpTransfer" type="checkbox" checked class="ui-checkbox mt-0.5" />
+                <span class="text-zinc-700"><strong>IP Transfer on Payment:</strong> Full ownership and source files transfer strictly upon 100% final invoice settlement.</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Live Executive Preview (5 cols) -->
+        <div class="xl:col-span-5 xl:sticky xl:top-20 space-y-4">
+          <div class="ui-card overflow-hidden">
+            <!-- Dark Executive Header -->
+            <div class="bg-zinc-950 text-white p-5">
+              <div class="flex items-center justify-between text-[11px] text-zinc-400">
+                <span id="prevStudioName" class="font-medium text-zinc-200">Northstar Digital Studio</span>
+                <span id="prevQuoteRef" class="font-mono-num">SS-2026-014</span>
+              </div>
+              <h3 id="prevProjectTitle" class="text-lg font-semibold mt-2 leading-snug">Conversion-Focused Website Redesign</h3>
+              <p class="text-xs text-zinc-400 mt-1">Prepared for <span id="prevClientName" class="text-white font-medium">Meridian Commerce Co.</span> • Valid until <span id="prevValidUntil" class="font-mono-num">—</span></p>
+            </div>
+
+            <div class="p-5 space-y-5">
+              <!-- Summary -->
+              <div>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Executive Summary</span>
+                <p id="prevSummary" class="text-xs text-zinc-700 mt-1 leading-relaxed"></p>
+              </div>
+
+              <!-- Paid Discovery Pill -->
+              <div id="prevDiscoveryBox" class="p-3 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-900 block">Optional Phase 0: Paid Discovery</span>
+                  <span id="prevDiscoveryNote" class="text-[11px] text-amber-800">100% credited if full build signed in 14 days</span>
+                </div>
+                <span id="prevDiscoveryFee" class="text-sm font-bold font-mono-num text-amber-950 shrink-0">$1,250</span>
+              </div>
+
+              <!-- 3-Tier Cards -->
+              <div class="space-y-2.5">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 block">Investment Options</span>
+
+                <!-- Tier 1 -->
+                <div class="p-3.5 rounded-lg border border-zinc-200 bg-white flex items-center justify-between gap-3">
+                  <div>
+                    <div class="text-xs font-semibold text-zinc-950">Option 1: Essential Scope</div>
+                    <div id="prevTier1Meta" class="text-[11px] text-zinc-500 mt-0.5">Core deliverables • 30 hrs • 4 wks</div>
+                  </div>
+                  <div class="text-right">
+                    <div id="prevTier1Price" class="text-base font-bold font-mono-num text-zinc-950">$4,600</div>
+                    <div class="text-[10px] text-zinc-500">Floor Protected</div>
+                  </div>
+                </div>
+
+                <!-- Tier 2 (Recommended) -->
+                <div class="p-3.5 rounded-lg border-2 border-zinc-950 bg-zinc-50 flex items-center justify-between gap-3 relative">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-semibold text-zinc-950">Option 2: Growth &amp; Optimization</span>
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-zinc-950 text-white">RECOMMENDED</span>
+                    </div>
+                    <div id="prevTier2Meta" class="text-[11px] text-zinc-600 mt-0.5">All core + conversion polish &amp; QA</div>
+                  </div>
+                  <div class="text-right">
+                    <div id="prevTier2Price" class="text-base font-bold font-mono-num text-zinc-950">$7,300</div>
+                    <div id="prevTier2Margin" class="text-[10px] font-medium text-emerald-700">+32% value margin</div>
+                  </div>
+                </div>
+
+                <!-- Tier 3 -->
+                <div class="p-3.5 rounded-lg border border-zinc-200 bg-white flex items-center justify-between gap-3">
+                  <div>
+                    <div class="text-xs font-semibold text-zinc-950">Option 3: Priority Partner</div>
+                    <div id="prevTier3Meta" class="text-[11px] text-zinc-500 mt-0.5">Full stack + 30-day post-launch support</div>
+                  </div>
+                  <div class="text-right">
+                    <div id="prevTier3Price" class="text-base font-bold font-mono-num text-zinc-950">$10,900</div>
+                    <div id="prevTier3Margin" class="text-[10px] font-medium text-emerald-700">Highest ROI tier</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Active Guardrails Preview -->
+              <div class="pt-3 border-t border-zinc-100">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 block mb-2">Active Protection Clauses</span>
+                <ul id="prevClausesList" class="space-y-1 text-[11px] text-zinc-600 list-disc pl-4"></ul>
+              </div>
+
+              <button id="exportProposalPdfBtn2" class="btn-primary w-full">
+                <i data-lucide="file-down" class="w-4 h-4"></i>
+                Download Branded 2-Page Client PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: SCRIPTS & 5-MINUTE PLAYBOOK                        -->
+    <!-- ========================================================= -->
+    <section id="panel-scripts" class="tab-panel hidden space-y-6">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-950">Client Scripts &amp; 5-Minute Pricing Playbook</h1>
+        <p class="text-sm text-zinc-600 mt-0.5">Every script below automatically pulls your studio name, calculated rate, and Paid Discovery fee. Click once to copy and send.</p>
+      </div>
+
+      <!-- 5-Minute Playbook Card -->
+      <div class="ui-card p-5">
+        <h2 class="text-sm font-semibold text-zinc-950 flex items-center gap-2 mb-4">
+          <i data-lucide="book-open" class="w-4 h-4 text-zinc-500"></i>
+          The 5-Minute Anti-Undercharging Playbook
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+          <div class="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200/80">
+            <span class="font-mono-num font-semibold text-zinc-400 text-[11px]">STEP 01</span>
+            <h3 class="font-semibold text-zinc-950 mt-1">Lock Your Floor</h3>
+            <p class="text-zinc-600 mt-1 leading-relaxed">Run the True Rate Engine with honest billable utilization (55–65%). Treat your minimum rate as non-negotiable math, not an opinion.</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200/80">
+            <span class="font-mono-num font-semibold text-zinc-400 text-[11px]">STEP 02</span>
+            <h3 class="font-semibold text-zinc-950 mt-1">Never Pitch Free Blueprints</h3>
+            <p class="text-zinc-600 mt-1 leading-relaxed">If a prospect wants a detailed technical roadmap before paying, offer a standalone Paid Discovery sprint credited toward the build.</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200/80">
+            <span class="font-mono-num font-semibold text-zinc-400 text-[11px]">STEP 03</span>
+            <h3 class="font-semibold text-zinc-950 mt-1">Always Offer 3 Tiers</h3>
+            <p class="text-zinc-600 mt-1 leading-relaxed">A single price creates a "Yes or No" decision. Three options shift the buyer to "Which option fits us best?" — boosting average deal size 25–40%.</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200/80">
+            <span class="font-mono-num font-semibold text-zinc-400 text-[11px]">STEP 04</span>
+            <h3 class="font-semibold text-zinc-950 mt-1">Automate Tax &amp; Guardrails</h3>
+            <p class="text-zinc-600 mt-1 leading-relaxed">Keep revision limits, change-order terms, and IP transfer clauses printed right on the PDF, and move your tax reserve immediately upon deposit.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Copyable Scripts Grid -->
+      <div id="scriptsContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: SAVED QUOTES & WORKSPACE VAULT                     -->
+    <!-- ========================================================= -->
+    <section id="panel-vault" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-950">Saved Quotes &amp; Local Backup Vault</h1>
+          <p class="text-sm text-zinc-600 mt-0.5">All data stays 100% private in your browser (zero cloud lock-in). Save client quotes or export a JSON backup anytime.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="exportJsonBtn" class="btn-secondary !text-xs">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            Export JSON Backup
+          </button>
+          <label class="btn-secondary !text-xs cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            Import JSON
+            <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="ui-card p-5">
+        <div class="flex items-center justify-between border-b border-zinc-100 pb-3 mb-4">
+          <h2 class="text-sm font-semibold text-zinc-950">Saved Proposal Snapshots</h2>
+          <span id="savedCountBadge" class="text-xs font-mono-num text-zinc-500">0 saved</span>
+        </div>
+        <div id="savedQuotesList" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="border-t border-zinc-200 bg-white mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
+      <span>ScopeShield v1.0 — 100% client-side privacy. Your numbers never leave your device.</span>
+      <a href="../index.html" class="hover:text-zinc-950 transition">Back to Product Overview →</a>
+    </div>
+  </footer>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="toast-banner" role="status" aria-live="polite">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastText">Done</span>
+  </div>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>
