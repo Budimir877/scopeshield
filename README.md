@@ -11,9 +11,11 @@
 - `downloads/ScopeShield-v1.0.zip` — Ready-to-deliver Gumroad / Lemon Squeezy offline product package for buyers.
 - `vercel.json` — Static deployment & clean URL configuration for Vercel.
 
-## How to Add Your Gumroad / Lemon Squeezy Checkout Link
+## Live Links
 
-Search for `https://YOUR_GUMROAD_LINK_HERE.gumroad.com/l/scopeshield` in `index.html` and replace it with your live Gumroad or Lemon Squeezy product URL.
+- **Sales Landing Page:** https://scopeshield-sable.vercel.app
+- **Interactive App:** https://scopeshield-sable.vercel.app/app
+- **Gumroad Checkout:** https://bjelanovic0.gumroad.com/l/scopeshield
 
 ## Running Locally
 
